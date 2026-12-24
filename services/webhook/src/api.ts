@@ -5,6 +5,7 @@ import { registerWebhook, getWebhook, deleteWebhook } from "./store";
 import { checkDependencies, ComponentStatus } from "./health";
 import * as dlq from "./dlq";
 import { deliver, validateWebhookUrlScheme } from "./deliver";
+import { StrKey } from "@stellar/stellar-sdk";
 
 // ── Webhook registration handshake ──────────────────────────────────────────
 //
@@ -211,6 +212,13 @@ export function createRouter(rpcUrl: string, contractId: string): express.Router
           400,
         ),
       );
+      return;
+    }
+    if (!StrKey.isValidEd25519PublicKey(merchantAddress)) {
+      res.status(422).json({
+        error:
+          "merchantAddress must be a valid Stellar G-address (Ed25519 public key)",
+      });
       return;
     }
     try {
