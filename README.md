@@ -22,6 +22,8 @@ coordinated disclosure, and the current [rewards and recognition policy](SECURIT
 | [API Reference](docs/api-reference.md) | All function signatures, parameter types, return types, and event schemas |
 | [Contract ABI (JSON)](docs/contract-abi.json) | Machine-readable ABI for tooling and code generation |
 | [Idempotency Guide](docs/IDEMPOTENCY_GUIDE.md) | Handling network retries and `PaymentAlreadyExists` safely |
+| [Subscription Guide](docs/SUBSCRIPTION_GUIDE.md) | Recurring-payment lifecycle and the off-chain scheduler requirements |
+| [Privacy & GDPR Considerations](docs/PRIVACY.md) | On-chain personal data, controller/processor roles, legal basis, data subject rights, and integrator recommendations |
 
 ---
 
@@ -50,6 +52,8 @@ coordinated disclosure, and the current [rewards and recognition policy](SECURIT
 - [Roadmap](#roadmap)
 - [Known Limitations](#known-limitations)
 - [Security and Rewards](#security-and-rewards)
+- [Privacy & GDPR](#privacy--gdpr)
+- [Security](#security)
 - [Contributing](#contributing)
 - [Code of Conduct](#code-of-conduct)
 - [License](#license)
@@ -785,6 +789,7 @@ The contract implements a **hybrid analytics approach**:
 | `admin_transferred` | `transfer_admin` — payload: `(current_admin, new_admin)` |
 | `merchant_registered` | `register_merchant` |
 | `merchant_deactivated` | `deactivate_merchant` — payload: `(merchant_address, caller)` |
+| `merchant_tier_changed` | `set_merchant_tier` — payload: `(merchant_address, old_tier, new_tier, changed_by)` |
 | `payment_processed` | `process_payment_with_signature` |
 | `refund_initiated` | `initiate_refund` |
 | `refund_approved` | `approve_refund` |
@@ -976,6 +981,11 @@ Client → API Gateway (rate limit: N req/min per account) → Stellar RPC → C
 
 A simple token-bucket or sliding-window limiter keyed on the caller's Stellar address is sufficient. Libraries such as `express-rate-limit` (Node.js) or `slowapi` (Python) can be used for this purpose.
 
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for planned features, priorities, and release milestones (v0.1, v0.2, v1.0).
+
 ## Known Limitations
 
 ### `get_global_payment_stats` — date filtering is a no-op (SC-003)
@@ -1008,9 +1018,49 @@ all tracked deployments.
 
 ---
 
+## Privacy & GDPR
+
+Stellar public key addresses stored by the contract (payer, merchant) may be
+linkable to natural persons depending on jurisdiction. See
+[docs/PRIVACY.md](docs/PRIVACY.md) for what personal data is stored on-chain,
+the data controller/processor roles, the legal basis for processing, data
+subject rights, the right-to-erasure limitation of immutable on-chain data,
+and recommendations for integrators.
+
+---
+
+## Security
+
+Found a vulnerability? **Do not open a public issue.** Report it privately via
+the [GitHub security advisory form](https://github.com/queenannaE/pulsar-contracts/security/advisories/new)
+or by email to `euniceoyiefieo@gmail.com`. See [SECURITY.md](SECURITY.md) for
+the full disclosure policy and response SLA.
+
+### Bug bounty and researcher recognition
+
+Pulsar runs a **recognition-based** security program — valid reports earn
+credit in the release notes, a place in the
+[Security Hall of Fame](SECURITY.md#security-hall-of-fame), and credit in any
+published advisory. A paid bounty on an established platform (Immunefi or
+HackerOne) is planned once the independent audit (SEC-001) and mainnet
+deployment are complete.
+
+The program covers the on-chain contract **and** the off-chain services
+(`api/`, `indexer/`, `monitoring/`, `services/`, `sdk/`, `dashboard/`,
+`frontend/`). See
+[Rewards and Recognition](SECURITY.md#rewards-and-recognition) for the reward
+details, what counts as a valid report, and the full
+[bounty scope](SECURITY.md#bounty-scope).
+
+---
+
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), including the
+[Adding a Contract Function](CONTRIBUTING.md#adding-a-contract-function)
+guide and the
+[Adding / updating a translation](CONTRIBUTING.md#adding--updating-a-translation)
+guide for frontend i18n contributions.
 
 The `main` branch is protected: all changes require a pull request with at
 least 1 approving review and all CI checks passing. Direct pushes and
